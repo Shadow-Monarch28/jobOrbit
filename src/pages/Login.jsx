@@ -5,23 +5,24 @@ import GoogleButton from '../components/GoogleButton'
 import Logo from '../components/logo'
 import ThemeToggle from '../components/ThemeToggle'
 import OrbitArt from '../components/OrbitArt'
+import { friendlyAuthError } from '../lib/authErrors'
 
 export default function Login() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
-    setError('')
+    setError(null)
     setLoading(true)
-    const { error } = await signIn(email, password)
+    const { error } = await signIn(email.trim(), password)
     setLoading(false)
     if (error) {
-      setError(error.message)
+      setError(friendlyAuthError(error))
       return
     }
     navigate('/dashboard')
@@ -83,7 +84,17 @@ export default function Login() {
             </Link>
           </div>
 
-          {error && <p className="text-sm" style={{ color: 'var(--color-danger)' }}>{error}</p>}
+          {error && (
+            <div className="text-sm flex flex-col gap-1" role="alert" style={{ color: 'var(--color-danger)' }}>
+              <p>{error.text}</p>
+              {error.hint === 'reset' && (
+                <p className="text-[var(--color-text-muted)]">
+                  Forgot it? <Link to="/forgot-password" className="underline">Reset your password</Link>.
+                  Signed up with Google? Use the Google button below.
+                </p>
+              )}
+            </div>
+          )}
 
           <button
             type="submit"
